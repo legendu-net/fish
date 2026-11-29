@@ -98,6 +98,7 @@ if status is-interactive
     abbr --add jjh 'jj log -r "heads(mutable())"'
     abbr --add jjhm 'jj log -r "heads(mutable())"'
     abbr --add jjhv 'jj log -r "visible_heads()"'
+    abbr --add jjo 'python3 ~/.agents/skills/jj-orphan-triage/scripts/jj_orphans.py'
     abbr --add jjce jj config edit
     abbr --add jjcer jj config edit --repo
     abbr --add jjcsue jj config set --user user.email
