@@ -83,6 +83,8 @@ if status is-interactive
     abbr --add jjbtm jj bookmark track main --remote origin
     abbr --add jjbs jj bookmark set
     abbr --add jjbsm jj bookmark set main -r @-
+    abbr --add jjbm jj bookmark move
+    abbr --add jjbmm jj bookmark move main --to @-
     abbr --add jjgi jj git init --colocate
     abbr --add jjgf jj git fetch
     abbr --add jjgfcc --set-cursor 'jj git fetch && jj log -r "@- & ::main"%'
