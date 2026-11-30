@@ -367,7 +367,6 @@ Syntax: tbx version [<base>]"
     # container with that name instead of failing to recreate it.
     set -l name (_tbx_name "$base" 1)
     if _tbx_exists "$name"
-        echo (set_color yellow)"Container '"(set_color -o -i -u cyan)"$name"(set_color normal)(set_color yellow)"' exists but is not running."(set_color normal) >&2
         echo "$name"
         return 0
     end
