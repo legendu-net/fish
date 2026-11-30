@@ -85,6 +85,7 @@ if status is-interactive
     abbr --add jjbsm jj bookmark set main -r @-
     abbr --add jjbm jj bookmark move
     abbr --add jjbmm jj bookmark move main --to @-
+    abbr --add jjbmd jj bookmark move dev --to @-
     abbr --add jjgi jj git init --colocate
     abbr --add jjgf jj git fetch
     abbr --add jjgfcc --set-cursor 'jj git fetch && jj log -r "@- & ::main"%'
@@ -245,11 +246,10 @@ if status is-interactive
     abbr --add rsync.progress rsync -avh --info=progress2
     abbr --add rsync.progress.pc proxychains rsync -avh --info=progress2
     # -----------------------------------------------------
+    abbr --add fcd fcs
     # fzf_fdfind sets SHELL=fish on the fzf process itself, so these must not
     # prefix it here: -x/--exit and -p/--prompt run the picked command in the
     # current shell, which would inherit a bare `fish` as $SHELL.
-    abbr --add fcs fzf_fdfind -t d -c cs -x --no-multi
-    abbr --add fcd fzf_fdfind -t d -c cs -x --no-multi
     abbr --add ffd fzf_fdfind
     abbr --add ffdp fzf_fdfind -p
     abbr --add fjjs fzf_jj_status -p
