@@ -31,7 +31,7 @@ through interactive tools, efficient abbreviations, and modular functions.
   - `functions/`: Contains modular Fish functions.
     Many follow a pattern of providing interactive UIs for existing CLI tools (e.g., `fzf_ripgrep`, `fzf_history`).
   - `completions/`: Command completion scripts and YAML definitions for tools like `ldc`.
-  - `fish_variables`: Persistent fish variables.
+  - `fish_variables`: Runtime-generated persistent fish variables (git-ignored; define persistent settings in `config.fish`).
 
 ## Building and Running
 

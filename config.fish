@@ -27,6 +27,7 @@ if status is-interactive
     end
     # =====================================================
     set -gx NPM_CONFIG_PREFIX $HOME/.local
+    set -g fish_escape_delay_ms 300
     # =====================================================
     if command -q nvim
         abbr --add vim nvim
