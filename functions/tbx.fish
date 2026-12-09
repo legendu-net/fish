@@ -1,6 +1,6 @@
 function _tbx_bases
     # The registry of known base container names (single source of truth).
-    printf '%s\n' jupyterhub-ds code-server
+    printf '%s\n' jupyterhub-ds code-server agent
 end
 
 function _tbx_usage
@@ -39,6 +39,8 @@ function _tbx_image --argument-names base
             echo quay.io/legendu/jupyterhub-ds:next
         case code-server
             echo quay.io/legendu/vscode-server:next
+        case agent
+            echo quay.io/legendu/agent:next
         case '*'
             return 1
     end
