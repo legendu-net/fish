@@ -171,8 +171,6 @@ if status is-interactive
     abbr --add pms podman stop
     abbr --add pmps podman ps
     abbr --add pmpjhub podman pull quay.io/legendu/jupyterhub-ds
-    abbr --add pmpcs podman pull quay.io/legendu/vscode-server
-    abbr --add pmpvsc podman pull quay.io/legendu/vscode-server
     # -----------------------------------------------------
     abbr --add di docker images
     abbr --add dri docker rmi
