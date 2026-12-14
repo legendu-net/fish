@@ -272,6 +272,18 @@ if status is-interactive
     abbr --add yazi.web TERM_PROGRAM=Apple_Terminal yazi
     # -----------------------------------------------------
     abbr --add mount.hh sudo mount -t virtiofs host_home $HOME/host_home/
+    abbr --add rmg 'rclone mount gdrive: ~/gdrive \
+        --vfs-cache-mode full \
+        --vfs-cache-max-size 20G \
+        --vfs-cache-max-age 72h \
+        --dir-cache-time 24h \
+        --poll-interval 30s'
+    abbr --add rclone.mount.gdrive 'rclone mount gdrive: ~/gdrive \
+        --vfs-cache-mode full \
+        --vfs-cache-max-size 20G \
+        --vfs-cache-max-age 72h \
+        --dir-cache-time 24h \
+        --poll-interval 30s'
     # -----------------------------------------------------
     abbr --add icon.jvim.enable icon jvim --sudo --enable
     abbr --add jvim.enable icon jvim --sudo --enable
