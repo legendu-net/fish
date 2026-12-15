@@ -14,8 +14,8 @@ Syntax:
     tbx ls [<base>...]
     tbx clean [-f/--force] [<base>...]
 Sub-commands (each has a one-letter alias):
-    version (v):  Print the newest running version's container name, creating
-        version 1 if nothing is running.
+    version (v):  Print the newest existing version's container name, creating
+        version 1 if none exist.
         <base> is optional; when omitted, pick one interactively with fzf.
     new (n):      Pull the latest image; create the next version (above every
         existing container) only when the image changed, otherwise reuse and
@@ -276,14 +276,14 @@ function _tbx_max_version --argument-names base
     string split -f1 ' ' -- $rows[-1]
 end
 
-function _tbx_exists --argument-names name
-    # Return 0 if a container named exactly <name> exists (running or stopped).
-    contains -- "$name" (podman ps -a --format '{{.Names}}')
-end
-
 function _tbx_image_id --argument-names image
     # Echo the local image's ID, or nothing when the image is not present.
     podman image inspect --format '{{.Id}}' "$image" 2>/dev/null
+end
+
+function _tbx_container_image_id --argument-names name
+    # Echo the image ID that container <name> was created from, or nothing on error.
+    podman container inspect --format '{{.Image}}' "$name" 2>/dev/null
 end
 
 function _tbx_pull --argument-names image
@@ -338,8 +338,8 @@ function _tbx_version
     argparse h/help -- $argv
     or return 1
     if set -q _flag_help
-        echo "Print the versioned container name to use for <base>, creating version 1
-if nothing is running. When <base> is omitted, pick one interactively with fzf.
+        echo "Print the newest existing container name for <base>, creating version 1
+if none exist. When <base> is omitted, pick one interactively with fzf.
 Syntax: tbx version [<base>]"
         return 0
     end
@@ -355,21 +355,15 @@ Syntax: tbx version [<base>]"
         end
     end
 
-    set -l max_running (_tbx_max_running "$base")
-
-    # Return the newest running version's name.
-    if test "$max_running" -gt 0
-        _tbx_name "$base" "$max_running"
-        return 0
-    end
-
-    # Nothing is running: target version 1. Reuse an existing (stopped)
-    # container with that name instead of failing to recreate it.
-    set -l name (_tbx_name "$base" 1)
-    if _tbx_exists "$name"
+    # Return the newest existing version's name (running or stopped).
+    set -l name (_tbx_latest_name "$base")
+    if test -n "$name"
         echo "$name"
         return 0
     end
+
+    # No existing container: pull and create version 1.
+    set name (_tbx_name "$base" 1)
     _tbx_pull_create "$name" "$image"
     or return $status
     echo "$name"
@@ -399,21 +393,22 @@ Syntax: tbx new [-f/--force] [<base>]
         end
     end
 
-    # Pull first, then decide: skip creating when the image is unchanged and an
-    # existing container can be reused, unless --force is given.
-    set -l old_id (_tbx_image_id "$image")
+    # Pull first, then decide: skip creating when the latest existing container
+    # already uses the pulled image, unless --force is given.
     _tbx_pull "$image"
     or return $status
-    set -l new_id (_tbx_image_id "$image")
 
-    if not set -q _flag_force; and test -n "$old_id"; and test "$old_id" = "$new_id"
+    if not set -q _flag_force
         set -l latest (_tbx_latest_name "$base")
         if test -n "$latest"
-            echo (set_color yellow)"Image "(set_color -o -i -u cyan)"$image"(set_color normal)(set_color yellow)" is not updated; reusing '"(set_color -o -i -u cyan)"$latest"(set_color normal)(set_color yellow)"' (use -f/--force to create anyway)."(set_color normal) >&2
-            echo "$latest"
-            return 0
+            set -l pulled_id (_tbx_image_id "$image")
+            set -l latest_id (_tbx_container_image_id "$latest")
+            if test -n "$pulled_id"; and test "$pulled_id" = "$latest_id"
+                echo (set_color yellow)"Latest container '"(set_color -o -i -u cyan)"$latest"(set_color normal)(set_color yellow)"' already uses the current image "(set_color -o -i -u cyan)"$image"(set_color normal)(set_color yellow)" (use -f/--force to create anyway)."(set_color normal) >&2
+                echo "$latest"
+                return 0
+            end
         end
-        # No existing container to reuse: create despite the unchanged image.
     end
 
     # Create the next free version (above every existing container, running or
