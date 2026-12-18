@@ -9,7 +9,11 @@ if status is-interactive
     fish_add_path --path --append /Applications/WezTerm.app/Contents/MacOS
     # =====================================================
     if not set -q SSH_AUTH_SOCK
-        eval (ssh-agent -c) >/dev/null
+        if set -q XDG_RUNTIME_DIR; and test -S "$XDG_RUNTIME_DIR/ssh-agent.socket"
+            set -gx SSH_AUTH_SOCK "$XDG_RUNTIME_DIR/ssh-agent.socket"
+        else
+            eval (ssh-agent -c) >/dev/null
+        end
     end
     # =====================================================
     if command -q nvim
